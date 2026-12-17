@@ -1,0 +1,8 @@
+{
+  "name": "مغامرة الكواكب",
+  "description": "لعبة فضائية أونلاين لجمع الوقود بالمجرفة وتعبئة الصاروخ وترقية الشنطة والمجرفة والصاروخ للانطلاق بين الكواكب.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

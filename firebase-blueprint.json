@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "PlayerProgress": {
+      "title": "PlayerProgress",
+      "description": "Cloud-saved player progress, fuel tanks, equipment upgrades, online boosters, and planetary unlocks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "commanderName": {
+          "type": "string",
+          "description": "Player display name shown in cockpit and leaderboard."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Star Coins earned by filling the rocket and launching between planets."
+        },
+        "currentPlanetIndex": {
+          "type": "integer",
+          "description": "Index of the planet the player is currently exploring (0=Earth to 5=Neptune)."
+        },
+        "highestPlanetIndex": {
+          "type": "integer",
+          "description": "Highest planet index unlocked so far."
+        },
+        "backpackFuel": {
+          "type": "integer",
+          "description": "Current fuel stored in the player's backpack."
+        },
+        "rocketFuel": {
+          "type": "integer",
+          "description": "Current fuel loaded into the rocket tank for launch."
+        },
+        "shovelLevel": {
+          "type": "integer",
+          "description": "Shovel upgrade level (1..20)."
+        },
+        "backpackLevel": {
+          "type": "integer",
+          "description": "Backpack capacity upgrade level (1..20)."
+        },
+        "rocketLevel": {
+          "type": "integer",
+          "description": "Rocket tier upgrade level (1..15)."
+        },
+        "autoDroneLevel": {
+          "type": "integer",
+          "description": "Online Cloud Auto-Digger drone upgrade level (0..10)."
+        },
+        "multiplierLevel": {
+          "type": "integer",
+          "description": "Online Star Coin multiplier upgrade level (0..10)."
+        },
+        "magnetLevel": {
+          "type": "integer",
+          "description": "Online Crystal Magnet critical dig upgrade level (0..10)."
+        },
+        "totalFuelCollected": {
+          "type": "integer",
+          "description": "Cumulative fuel collected across all planets."
+        },
+        "totalLaunches": {
+          "type": "integer",
+          "description": "Total number of interplanetary rocket launches completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when player save was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest cloud sync (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "commanderName",
+        "coins",
+        "currentPlanetIndex",
+        "highestPlanetIndex",
+        "backpackFuel",
+        "rocketFuel",
+        "shovelLevel",
+        "backpackLevel",
+        "rocketLevel",
+        "autoDroneLevel",
+        "multiplierLevel",
+        "magnetLevel",
+        "totalFuelCollected",
+        "totalLaunches",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public, PII-free space explorer ranking record for online players.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the explorer."
+        },
+        "commanderName": {
+          "type": "string",
+          "description": "Explorer display name (1..30 chars, no PII)."
+        },
+        "highestPlanetIndex": {
+          "type": "integer",
+          "description": "Highest planet index reached."
+        },
+        "rocketLevel": {
+          "type": "integer",
+          "description": "Current rocket upgrade level."
+        },
+        "totalLaunches": {
+          "type": "integer",
+          "description": "Total rocket launches completed."
+        },
+        "totalFuelCollected": {
+          "type": "integer",
+          "description": "Cumulative fuel mined across planets."
+        },
+        "publicVisible": {
+          "type": "boolean",
+          "description": "Indicates the record is visible on the online leaderboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "commanderName",
+        "highestPlanetIndex",
+        "rocketLevel",
+        "totalLaunches",
+        "totalFuelCollected",
+        "publicVisible",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProgress"
+      },
+      "description": "Owner-isolated player save state and online upgrades."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "PII-free public space explorer leaderboard."
+    }
+  }
+}

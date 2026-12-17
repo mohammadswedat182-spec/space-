@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidPlayerProgress(data) {
+      return data.userId is string &&
+             data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.commanderName is string &&
+             data.commanderName.size() >= 1 &&
+             data.commanderName.size() <= 30 &&
+             data.coins is int &&
+             data.coins >= 0 &&
+             data.currentPlanetIndex is int &&
+             data.currentPlanetIndex >= 0 &&
+             data.currentPlanetIndex <= 5 &&
+             data.highestPlanetIndex is int &&
+             data.highestPlanetIndex >= 0 &&
+             data.highestPlanetIndex <= 5 &&
+             data.currentPlanetIndex <= data.highestPlanetIndex &&
+             data.backpackFuel is int &&
+             data.backpackFuel >= 0 &&
+             data.rocketFuel is int &&
+             data.rocketFuel >= 0 &&
+             data.shovelLevel is int &&
+             data.shovelLevel >= 1 &&
+             data.shovelLevel <= 20 &&
+             data.backpackLevel is int &&
+             data.backpackLevel >= 1 &&
+             data.backpackLevel <= 20 &&
+             data.rocketLevel is int &&
+             data.rocketLevel >= 1 &&
+             data.rocketLevel <= 15 &&
+             data.autoDroneLevel is int &&
+             data.autoDroneLevel >= 0 &&
+             data.autoDroneLevel <= 10 &&
+             data.multiplierLevel is int &&
+             data.multiplierLevel >= 0 &&
+             data.multiplierLevel <= 10 &&
+             data.magnetLevel is int &&
+             data.magnetLevel >= 0 &&
+             data.magnetLevel <= 10 &&
+             data.totalFuelCollected is int &&
+             data.totalFuelCollected >= 0 &&
+             data.totalLaunches is int &&
+             data.totalLaunches >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string &&
+             data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.commanderName is string &&
+             data.commanderName.size() >= 1 &&
+             data.commanderName.size() <= 30 &&
+             data.highestPlanetIndex is int &&
+             data.highestPlanetIndex >= 0 &&
+             data.highestPlanetIndex <= 5 &&
+             data.rocketLevel is int &&
+             data.rocketLevel >= 1 &&
+             data.rocketLevel <= 15 &&
+             data.totalLaunches is int &&
+             data.totalLaunches >= 0 &&
+             data.totalFuelCollected is int &&
+             data.totalFuelCollected >= 0 &&
+             data.publicVisible is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isCollectOrLaunchAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'coins',
+        'currentPlanetIndex',
+        'highestPlanetIndex',
+        'backpackFuel',
+        'rocketFuel',
+        'totalFuelCollected',
+        'totalLaunches',
+        'updatedAt'
+      ]);
+    }
+
+    function isUpgradePurchaseAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'coins',
+        'shovelLevel',
+        'backpackLevel',
+        'rocketLevel',
+        'autoDroneLevel',
+        'multiplierLevel',
+        'magnetLevel',
+        'updatedAt'
+      ]);
+    }
+
+    function isProfileRenameAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'commanderName',
+        'updatedAt'
+      ]);
+    }
+
+    function isFullProgressSyncAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'commanderName',
+        'coins',
+        'currentPlanetIndex',
+        'highestPlanetIndex',
+        'backpackFuel',
+        'rocketFuel',
+        'shovelLevel',
+        'backpackLevel',
+        'rocketLevel',
+        'autoDroneLevel',
+        'multiplierLevel',
+        'magnetLevel',
+        'totalFuelCollected',
+        'totalLaunches',
+        'updatedAt'
+      ]);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'commanderName', 'coins', 'currentPlanetIndex',
+                         'highestPlanetIndex', 'backpackFuel', 'rocketFuel',
+                         'shovelLevel', 'backpackLevel', 'rocketLevel',
+                         'autoDroneLevel', 'multiplierLevel', 'magnetLevel',
+                         'totalFuelCollected', 'totalLaunches', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'commanderName', 'coins', 'currentPlanetIndex',
+                         'highestPlanetIndex', 'backpackFuel', 'rocketFuel',
+                         'shovelLevel', 'backpackLevel', 'rocketLevel',
+                         'autoDroneLevel', 'multiplierLevel', 'magnetLevel',
+                         'totalFuelCollected', 'totalLaunches', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPlayerProgress(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidPlayerProgress(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isCollectOrLaunchAction() ||
+                         isUpgradePurchaseAction() ||
+                         isProfileRenameAction() ||
+                         isFullProgressSyncAction()
+                       );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) &&
+                    isSignedIn() &&
+                    (isOwner(userId) || (resource != null && existing().publicVisible == true));
+      allow list: if isSignedIn() && resource.data.publicVisible == true;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'commanderName', 'highestPlanetIndex',
+                         'rocketLevel', 'totalLaunches', 'totalFuelCollected',
+                         'publicVisible', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'commanderName', 'highestPlanetIndex',
+                         'rocketLevel', 'totalLaunches', 'totalFuelCollected',
+                         'publicVisible', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'commanderName',
+                         'highestPlanetIndex',
+                         'rocketLevel',
+                         'totalLaunches',
+                         'totalFuelCollected',
+                         'publicVisible',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+  }
+}

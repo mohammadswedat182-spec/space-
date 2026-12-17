@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">مغامرة الكواكب</string>
+    <string name="auth_title">مغامرة الكواكب</string>
+    <string name="auth_subtitle">احفر بالمجرفة، اجمع الوقود في الشنطة، عبّئ صاروخك وانطلق أونلاين من الأردن إلى القمر والمريخ وما بعدهما.</string>
+    <string name="sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="tab_planet">الكوكب</string>
+    <string name="tab_upgrades">الترقيات</string>
+    <string name="tab_galaxy">المجرة</string>
+    <string name="dig_fuel_cta">احفر بالمجرفة</string>
+    <string name="fill_rocket_cta">تعبئة الصاروخ</string>
+    <string name="launch_rocket_cta">إطلاق الصاروخ!</string>
+    <string name="online_connected">متصل أونلاين</string>
+    <string name="loading_cloud">جارٍ مزامنة بياناتك السحابية…</string>
+    <string name="error_retry">إعادة المحاولة</string>
+</resources>
